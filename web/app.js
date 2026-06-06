@@ -7,12 +7,15 @@ const CFG = {
   center:    [-99.5, 31.0],
   zoom:       5.8,
   minZoom:    5.5,
-  maxZoom:   12.0,
+  // USDA NAIP is 1m native resolution → zoom 15 is crisp, zoom 16+ upscales.
+  maxZoom:   15,
   // Loose enough that the TX border never clips at map edge
   maxBounds: [[-109.0, 23.5], [-91.0, 38.5]],
 
+  // USDA NAIP via USDA-APFO ArcGIS service — public domain, no key required.
+  // Sharper than USGS National Map at zoom 13–15 (tested against both).
   basemapTiles: [
-    'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
+    'https://gis.apfo.usda.gov/arcgis/rest/services/NAIP/USDA_CONUS_PRIME/ImageServer/tile/{z}/{y}/{x}',
   ],
   boundaryPath: '../data/texas_boundary.geojson',
 
@@ -39,6 +42,9 @@ function hideVeil() {
 }
 
 /* ─── Map initialisation ────────────────────────────────────── */
+// Exposed for screenshot/debug tooling only
+window._map = null;
+
 const map = new maplibregl.Map({
   container: 'map',
   style: buildBaseStyle(),
@@ -77,6 +83,8 @@ function buildBaseStyle() {
 }
 
 /* ─── On map load ───────────────────────────────────────────── */
+window._map = map;
+
 map.on('load', async () => {
   try {
     const boundary = await loadBoundary();

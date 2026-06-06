@@ -10,3 +10,9 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Dev tooling / screenshots
+screenshot*.png
+screenshot*.py
+test_tiles.py
+tile_test/
