@@ -6,7 +6,7 @@
   <title>Texas Soil Atlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -19,8 +19,9 @@
 
     <!-- Panel header / wordmark -->
     <div id="panel-head">
-      <div class="wm-title">TEXAS SOIL ATLAS</div>
-      <div class="wm-sub">SoilGrids 2.0 · 0–5 cm · 1 km grid</div>
+      <div class="wm-eyebrow">Interactive Map</div>
+      <div class="wm-title">Texas Soil<br>Atlas</div>
+      <div class="wm-sub">SoilGrids 2.0 &nbsp;·&nbsp; 0–5 cm depth &nbsp;·&nbsp; 1 km grid</div>
     </div>
 
     <!-- Layers section -->
@@ -62,10 +63,10 @@
       </button>
       <div class="p-section-bd">
         <div class="stat-grid">
-          <span class="stat-label">MIN</span>   <span class="stat-val" id="stat-min">—</span>
-          <span class="stat-label">MEAN</span>  <span class="stat-val" id="stat-mean">—</span>
-          <span class="stat-label">MAX</span>   <span class="stat-val" id="stat-max">—</span>
-          <span class="stat-label">POINTS</span><span class="stat-val" id="stat-n">—</span>
+          <div class="stat-card"><span class="stat-label">Min</span><span class="stat-val" id="stat-min">—</span></div>
+          <div class="stat-card"><span class="stat-label">Mean</span><span class="stat-val" id="stat-mean">—</span></div>
+          <div class="stat-card"><span class="stat-label">Max</span><span class="stat-val" id="stat-max">—</span></div>
+          <div class="stat-card"><span class="stat-label">Pts</span><span class="stat-val" id="stat-n">—</span></div>
         </div>
       </div>
     </div>
@@ -137,12 +138,12 @@
   </div>
   <div id="hint-3d">HEIGHT = soil value, not topography</div>
 
-  <!-- ── Attribution ─────────────────────────────────────────── -->
-  <div id="attr">
-    Basemap: USDA NAIP (USDA-APFO, public domain) &nbsp;·&nbsp;
-    Soil data: SoilGrids 2.0 / ISRIC &nbsp;·&nbsp;
-    Boundary: US Census TIGER 2023
-  </div>
+  <!-- ── Footer ──────────────────────────────────────────────── -->
+  <footer id="footer">
+    <span class="footer-brand">Texas Soil Atlas</span>
+    <span class="footer-dot"></span>
+    <span class="footer-sources">SoilGrids 2.0 · WorldClim · USGS NAIP Imagery · US Census TIGER 2023</span>
+  </footer>
 
   <script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>

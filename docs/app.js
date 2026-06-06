@@ -108,8 +108,16 @@ let dataVisible = true;
 const veil = document.createElement('div');
 veil.id = 'loading-veil';
 veil.innerHTML = `
-  <div class="loading-label" id="veil-label">Initialising…</div>
-  <div class="loading-bar"></div>
+  <div class="veil-inner">
+    <div class="veil-eyebrow">Interactive Soil Map</div>
+    <div class="veil-title">Texas Soil<br>Atlas</div>
+    <div class="veil-sub">SoilGrids 2.0 &nbsp;·&nbsp; WorldClim &nbsp;·&nbsp; USGS NAIP</div>
+    <div class="veil-divider"></div>
+    <div class="veil-status">
+      <div class="loading-label" id="veil-label">Initialising…</div>
+      <div class="loading-bar"></div>
+    </div>
+  </div>
 `;
 document.body.appendChild(veil);
 
@@ -118,8 +126,13 @@ function setVeilLabel(txt) {
 }
 
 function hideVeil() {
+  const panel = document.getElementById('panel');
+  panel.classList.add('panel-reveal');
   veil.classList.add('fade-out');
-  setTimeout(() => veil.remove(), 500);
+  setTimeout(() => {
+    veil.remove();
+    setTimeout(() => panel.classList.remove('panel-reveal'), 100);
+  }, 650);
 }
 
 /* ═══ MAP ════════════════════════════════════════════════════════ */
@@ -422,6 +435,11 @@ function updatePanel(layerKey) {
   document.querySelectorAll('.layer-item').forEach(el =>
     el.classList.toggle('active', el.dataset.key === layerKey)
   );
+
+  // Fade legend and stats during switch
+  const fadeEls = document.querySelectorAll('#legend-canvas, .legend-tick, .legend-name, .stat-val');
+  fadeEls.forEach(el => { el.style.opacity = '0'; });
+  setTimeout(() => fadeEls.forEach(el => { el.style.opacity = ''; }), 160);
 
   // Legend gradient bar
   const canvas = document.getElementById('legend-canvas');
