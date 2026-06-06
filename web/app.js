@@ -135,6 +135,8 @@ const map = new maplibregl.Map({
   maxBounds: CFG.maxBounds,
   pitchWithRotate: true,
   dragRotate: false,
+  maxPitch:  80,        // allow near-horizon tilt (default is 60)
+  bearingSnap: 0,       // no north-snap — full 360° feels unrestricted
   attributionControl: false,
   hash: false,
 });
