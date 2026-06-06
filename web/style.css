@@ -480,13 +480,25 @@ html, body {
   background: var(--accent-dim);
   box-shadow: 0 0 10px var(--accent-glow);
 }
-#btn-3d {
+#map-controls {
+  position: absolute;
   top: 24px;
   right: 24px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
 }
+/* buttons inside the control group are not individually positioned */
+#map-controls .map-btn { position: static; }
+
+/* active = data visible (default on); inactive = satellite-only */
+#btn-data:not(.active) {
+  opacity: 0.55;
+}
+
 #hint-3d {
   position: absolute;
-  top: 60px;   /* snug below the button */
+  top: 60px;   /* snug below the control row */
   right: 24px;
   z-index: 10;
   font-family: var(--font-mono);

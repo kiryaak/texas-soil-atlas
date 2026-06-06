@@ -8,7 +8,7 @@
 const CFG = {
   center:    [-99.5, 31.0],
   zoom:       5.8,
-  minZoom:    5.5,
+  minZoom:    4.5,
   maxZoom:   15,
   maxBounds: [[-109.0, 23.5], [-91.0, 38.5]],
 
@@ -101,6 +101,7 @@ let soilData = null;   // { rawData, nPoints, nCols, positions, indices, lonIdx,
 let deckOverlay = null;
 let activeLayerKey = 'soil_index';
 let is3D = false;
+let dataVisible = true;
 
 /* ═══ LOADING VEIL ══════════════════════════════════════════════ */
 
@@ -184,6 +185,7 @@ map.on('load', async () => {
     initDeck();
     initPanel();
     init3DButton();
+    initDataButton();
     setActiveLayer('soil_index');
     setupHUD();
     hideVeil();
@@ -376,7 +378,7 @@ function buildSoilLayer(layerKey) {
 
 function setActiveLayer(layerKey) {
   activeLayerKey = layerKey;
-  if (deckOverlay) {
+  if (deckOverlay && dataVisible) {
     const layer = is3D ? build3DLayer(layerKey) : buildSoilLayer(layerKey);
     deckOverlay.setProps({ layers: [layer] });
   }
@@ -671,4 +673,21 @@ function toggle3D() {
 
 function init3DButton() {
   document.getElementById('btn-3d').addEventListener('click', toggle3D);
+}
+
+function toggleData() {
+  dataVisible = !dataVisible;
+  document.getElementById('btn-data').classList.toggle('active', dataVisible);
+  if (dataVisible) {
+    const layer = is3D ? build3DLayer(activeLayerKey) : buildSoilLayer(activeLayerKey);
+    deckOverlay.setProps({ layers: [layer] });
+  } else {
+    deckOverlay.setProps({ layers: [] });
+  }
+}
+
+function initDataButton() {
+  const btn = document.getElementById('btn-data');
+  btn.classList.add('active');   // data on by default
+  btn.addEventListener('click', toggleData);
 }
