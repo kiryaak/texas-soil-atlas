@@ -14,13 +14,106 @@
 
   <div id="map"></div>
 
-  <!-- Wordmark -->
-  <header id="wordmark">
-    <div class="wm-title">TEXAS SOIL ATLAS</div>
-    <div class="wm-sub">Agricultural Soil Suitability — SoilGrids 2.0 · 0–5 cm · 1 km</div>
-  </header>
+  <!-- ── Control panel ───────────────────────────────────────── -->
+  <aside id="panel">
 
-  <!-- Coordinate / zoom HUD -->
+    <!-- Panel header / wordmark -->
+    <div id="panel-head">
+      <div class="wm-title">TEXAS SOIL ATLAS</div>
+      <div class="wm-sub">SoilGrids 2.0 · 0–5 cm · 1 km grid</div>
+    </div>
+
+    <!-- Layers section -->
+    <div class="p-section open" data-key="layers">
+      <button class="p-section-hd" aria-expanded="true">
+        <span class="p-section-title">LAYERS</span>
+        <svg class="p-chevron" viewBox="0 0 10 6"><polyline points="1,1 5,5 9,1"/></svg>
+      </button>
+      <div class="p-section-bd" id="layer-list">
+        <!-- populated by app.js -->
+      </div>
+    </div>
+
+    <!-- Legend section -->
+    <div class="p-section open" data-key="legend">
+      <button class="p-section-hd" aria-expanded="true">
+        <span class="p-section-title">LEGEND</span>
+        <svg class="p-chevron" viewBox="0 0 10 6"><polyline points="1,1 5,5 9,1"/></svg>
+      </button>
+      <div class="p-section-bd">
+        <div class="legend-name" id="legend-name">—</div>
+        <div class="legend-bar-wrap">
+          <canvas id="legend-canvas" height="8"></canvas>
+        </div>
+        <div class="legend-ticks">
+          <span class="legend-tick" id="legend-lo">—</span>
+          <span class="legend-tick" id="legend-mid">—</span>
+          <span class="legend-tick right" id="legend-hi">—</span>
+        </div>
+        <div class="legend-unit" id="legend-unit">—</div>
+      </div>
+    </div>
+
+    <!-- Stats section -->
+    <div class="p-section open" data-key="stats">
+      <button class="p-section-hd" aria-expanded="true">
+        <span class="p-section-title">STATISTICS</span>
+        <svg class="p-chevron" viewBox="0 0 10 6"><polyline points="1,1 5,5 9,1"/></svg>
+      </button>
+      <div class="p-section-bd">
+        <div class="stat-grid">
+          <span class="stat-label">MIN</span>   <span class="stat-val" id="stat-min">—</span>
+          <span class="stat-label">MEAN</span>  <span class="stat-val" id="stat-mean">—</span>
+          <span class="stat-label">MAX</span>   <span class="stat-val" id="stat-max">—</span>
+          <span class="stat-label">POINTS</span><span class="stat-val" id="stat-n">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Methodology section (collapsed) -->
+    <div class="p-section" data-key="method">
+      <button class="p-section-hd" aria-expanded="false">
+        <span class="p-section-title">METHODOLOGY</span>
+        <svg class="p-chevron" viewBox="0 0 10 6"><polyline points="1,1 5,5 9,1"/></svg>
+      </button>
+      <div class="p-section-bd" hidden>
+        <div class="method-body">
+          <p><strong>Soil Quality Index</strong> — weighted composite for Texas row crops
+          (cotton, wheat, corn, sorghum) at 0–5 cm depth.</p>
+          <div class="method-formula">
+            soil_index = 0.30 × SOC<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ 0.25 × pH<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ 0.20 × Clay<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ 0.15 × Bulk Density<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ 0.10 × Sand
+          </div>
+          <p>Each property scored 0–100 via calibrated transfer functions.
+          pH optimum 6.8 (Gaussian). Clay optimum 25 % (parabolic).
+          SOC via sigmoid peaked at 10 g/kg. Silt excluded (collinear
+          with clay + sand).</p>
+          <div class="method-classes">
+            <div class="mc-row"><span class="mc-bar" style="background:#1a9850"></span><span>80–100 Excellent</span></div>
+            <div class="mc-row"><span class="mc-bar" style="background:#91cf60"></span><span>60–79  Good</span></div>
+            <div class="mc-row"><span class="mc-bar" style="background:#fee08b"></span><span>40–59  Moderate</span></div>
+            <div class="mc-row"><span class="mc-bar" style="background:#fc8d59"></span><span>20–39  Poor</span></div>
+            <div class="mc-row"><span class="mc-bar" style="background:#d73027"></span><span>0–19   Very Poor</span></div>
+          </div>
+          <p class="method-source">Data: SoilGrids 2.0 / ISRIC, 250 m native resampled to 1 km.
+          Boundary: US Census TIGER 2023.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel collapse toggle -->
+    <button id="panel-toggle" title="Collapse panel" aria-label="Toggle panel">
+      <svg viewBox="0 0 8 12"><polyline points="7,1 1,6 7,11"/></svg>
+    </button>
+  </aside>
+
+  <!-- ── Hover tooltip ────────────────────────────────────────── -->
+  <div id="tooltip" aria-hidden="true"></div>
+
+  <!-- ── Coordinate HUD ──────────────────────────────────────── -->
   <div id="hud">
     <div class="hud-row">
       <span class="hud-label">LON</span>
@@ -37,14 +130,16 @@
     </div>
   </div>
 
-  <!-- Attribution -->
+  <!-- ── Attribution ─────────────────────────────────────────── -->
   <div id="attr">
-    Basemap: USDA NAIP aerial imagery (USDA-APFO, public domain) &nbsp;·&nbsp;
+    Basemap: USDA NAIP (USDA-APFO, public domain) &nbsp;·&nbsp;
     Soil data: SoilGrids 2.0 / ISRIC &nbsp;·&nbsp;
     Boundary: US Census TIGER 2023
   </div>
 
+  <script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/deck.gl@9.0.35/dist.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
