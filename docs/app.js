@@ -15,8 +15,8 @@ const CFG = {
   basemapTiles: [
     'https://gis.apfo.usda.gov/arcgis/rest/services/NAIP/USDA_CONUS_PRIME/ImageServer/tile/{z}/{y}/{x}',
   ],
-  boundaryPath: '../data/texas_boundary.geojson',
-  soilBinPath:  '../data/texas_soil.bin',
+  boundaryPath: 'data/texas_boundary.geojson',
+  soilBinPath:  'data/texas_soil.bin',
 
   maskColor:   '#080A0D',
   maskOpacity: 0.84,
