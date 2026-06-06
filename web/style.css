@@ -452,6 +452,39 @@ html, body {
 .hud-val.active { color: var(--accent); }
 .hud-divider { height: 1px; background: var(--border); margin: 5px 0; }
 
+/* ─── Map buttons (floating controls) ───────────────────────── */
+.map-btn {
+  position: absolute;
+  z-index: 10;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  backdrop-filter: blur(var(--panel-blur));
+  -webkit-backdrop-filter: blur(var(--panel-blur));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.map-btn:hover {
+  background: var(--bg-panel-hover);
+  color: var(--text-primary);
+}
+.map-btn.active {
+  color: var(--accent);
+  border-color: var(--border-accent);
+  background: var(--accent-dim);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+#btn-3d {
+  bottom: 82px;
+  right: 24px;
+}
+
 /* ─── Attribution ────────────────────────────────────────────── */
 #attr {
   position: absolute;

@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────────────────────
    Texas Soil Atlas — app.js
-   Step 2: MapLibre + Deck.gl · Data layer · Panel · Tooltip
+   Step 3: 3D toggle · HexagonLayer extrusion · Orbit camera
    ───────────────────────────────────────────────────────────── */
 
 /* ═══ CONFIGURATION ════════════════════════════════════════════ */
@@ -28,6 +28,14 @@ const CFG = {
   pointMinPixels:   2,
   pointMaxPixels:   16,
   pointOpacity:     1.0,
+
+  // 3D mode
+  hex3DRadius:      5000,  // metres — 5 km cells ≈ 7–10 k hexagons over TX
+  hex3DElevScale:   250,   // ×1000 m elevRange → max ~250 km at highest value
+  hex3DPitch:       52,
+  hex3DBearing:    -18,
+  hex3DZoomDelta:  -0.6,
+  hex3DTransition:  1000,  // ms
 };
 
 /* Layer definitions — order = display order in panel */
@@ -89,9 +97,10 @@ const LAYER_MAP = Object.fromEntries(LAYER_DEFS.map(d => [d.key, d]));
 
 /* ═══ STATE ═════════════════════════════════════════════════════ */
 
-let soilData = null;   // { rawData, nPoints, nCols, positions, indices }
+let soilData = null;   // { rawData, nPoints, nCols, positions, indices, lonIdx, latIdx }
 let deckOverlay = null;
 let activeLayerKey = 'soil_index';
+let is3D = false;
 
 /* ═══ LOADING VEIL ══════════════════════════════════════════════ */
 
@@ -172,6 +181,7 @@ map.on('load', async () => {
     setVeilLabel('Building layers…');
     initDeck();
     initPanel();
+    init3DButton();
     setActiveLayer('soil_index');
     setupHUD();
     hideVeil();
@@ -295,7 +305,7 @@ async function loadSoilBinary(url) {
     def.stats = { min: lo, max: hi, mean: sum / nPoints };
   }
 
-  return { rawData, nPoints, nCols, positions, indices, cols };
+  return { rawData, nPoints, nCols, positions, indices, cols, lonIdx, latIdx };
 }
 
 function bakeLUT(interp, steps) {
@@ -325,7 +335,7 @@ function initDeck() {
 }
 
 function buildSoilLayer(layerKey) {
-  const { rawData, nPoints, nCols, indices } = soilData;
+  const { rawData, nPoints, nCols, indices, lonIdx, latIdx } = soilData;
   const def  = LAYER_MAP[layerKey];
   const [lo, hi] = def.domain;
   const span = hi - lo || 1;
@@ -336,8 +346,8 @@ function buildSoilLayer(layerKey) {
     id: 'soil-layer',
     data: indices,   // Int32Array [0…N-1] — each element is a row index
     getPosition: (idx, { target }) => {
-      target[0] = rawData[idx * NC];
-      target[1] = rawData[idx * NC + 1];
+      target[0] = rawData[idx * NC + lonIdx];
+      target[1] = rawData[idx * NC + latIdx];
       return target;
     },
     getFillColor: (idx, { target }) => {
@@ -365,7 +375,8 @@ function buildSoilLayer(layerKey) {
 function setActiveLayer(layerKey) {
   activeLayerKey = layerKey;
   if (deckOverlay) {
-    deckOverlay.setProps({ layers: [buildSoilLayer(layerKey)] });
+    const layer = is3D ? build3DLayer(layerKey) : buildSoilLayer(layerKey);
+    deckOverlay.setProps({ layers: [layer] });
   }
   updatePanel(layerKey);
 }
@@ -574,4 +585,87 @@ function formatCoord(val, axis) {
   const sign = val < 0 ? '−' : '+';
   const pad  = axis === 'lon' ? abs.padStart(8, '0') : abs.padStart(7, '0');
   return `${sign}${pad}`;
+}
+
+/* ═══ 3D MODE ════════════════════════════════════════════════════ */
+
+function build3DLayer(layerKey) {
+  const { rawData, nPoints, nCols, indices, lonIdx, latIdx } = soilData;
+  const def = LAYER_MAP[layerKey];
+  const NC  = nCols;
+
+  return new deck.HexagonLayer({
+    id: 'soil-hex-3d',
+    data: indices,
+    getPosition: (i) => [rawData[i * NC + lonIdx], rawData[i * NC + latIdx]],
+    getElevationWeight: (i) => rawData[i * NC + def.colIdx],
+    getColorWeight:     (i) => rawData[i * NC + def.colIdx],
+    elevationAggregation: 'MEAN',
+    colorAggregation:     'MEAN',
+    radius:         CFG.hex3DRadius,
+    extruded:       true,
+    elevationRange: [0, 1000],          // raw metres; multiplied by elevationScale
+    elevationScale: CFG.hex3DElevScale, // max ≈ 250 km at tallest column
+    colorRange:     getLutColorRange(def.lut, 6),
+    coverage:       0.88,
+    pickable:       false,   // picking inside HexagonLayer with 3D is costly; skip for now
+    opacity:        0.90,
+    updateTriggers: {
+      getElevationWeight: [layerKey],
+      getColorWeight:     [layerKey],
+      colorRange:         [layerKey],
+    },
+  });
+}
+
+function getLutColorRange(lut, steps) {
+  return Array.from({ length: steps }, (_, i) => {
+    const li = Math.round((i / (steps - 1)) * 255) * 3;
+    return [lut[li], lut[li + 1], lut[li + 2]];
+  });
+}
+
+/* ── Camera transitions ─────────────────────────────────────── */
+
+const EASE = t => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+
+function enter3DView() {
+  map.dragRotate.enable();
+  map.touchZoomRotate.enableRotation();
+  hideTooltip();
+  map.easeTo({
+    pitch:    CFG.hex3DPitch,
+    bearing:  CFG.hex3DBearing,
+    zoom:     Math.max(CFG.minZoom, map.getZoom() + CFG.hex3DZoomDelta),
+    duration: CFG.hex3DTransition,
+    easing:   EASE,
+  });
+}
+
+function exit3DView() {
+  map.dragRotate.disable();
+  map.touchZoomRotate.disableRotation();
+  map.easeTo({
+    pitch:    0,
+    bearing:  0,
+    zoom:     Math.min(map.getZoom() - CFG.hex3DZoomDelta, CFG.maxZoom),
+    duration: CFG.hex3DTransition,
+    easing:   EASE,
+  });
+}
+
+function toggle3D() {
+  is3D = !is3D;
+  document.getElementById('btn-3d').classList.toggle('active', is3D);
+  if (is3D) {
+    enter3DView();
+    deckOverlay.setProps({ layers: [build3DLayer(activeLayerKey)] });
+  } else {
+    exit3DView();
+    deckOverlay.setProps({ layers: [buildSoilLayer(activeLayerKey)] });
+  }
+}
+
+function init3DButton() {
+  document.getElementById('btn-3d').addEventListener('click', toggle3D);
 }
