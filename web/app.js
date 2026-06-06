@@ -657,6 +657,7 @@ function exit3DView() {
 function toggle3D() {
   is3D = !is3D;
   document.getElementById('btn-3d').classList.toggle('active', is3D);
+  document.getElementById('hint-3d').classList.toggle('visible', is3D);
   if (is3D) {
     enter3DView();
     deckOverlay.setProps({ layers: [build3DLayer(activeLayerKey)] });

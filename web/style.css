@@ -481,8 +481,32 @@ html, body {
   box-shadow: 0 0 10px var(--accent-glow);
 }
 #btn-3d {
-  bottom: 82px;
+  top: 24px;
   right: 24px;
+}
+#hint-3d {
+  position: absolute;
+  top: 60px;   /* snug below the button */
+  right: 24px;
+  z-index: 10;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity var(--dur-mid) ease, transform var(--dur-mid) ease;
+}
+#hint-3d.visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* ─── Attribution ────────────────────────────────────────────── */
