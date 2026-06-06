@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Texas Soil Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <!-- Wordmark -->
+  <header id="wordmark">
+    <div class="wm-title">TEXAS SOIL ATLAS</div>
+    <div class="wm-sub">Agricultural Soil Suitability — SoilGrids 2.0 · 0–5 cm · 1 km</div>
+  </header>
+
+  <!-- Coordinate / zoom HUD -->
+  <div id="hud">
+    <div class="hud-row">
+      <span class="hud-label">LON</span>
+      <span class="hud-val" id="hud-lon">—</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">LAT</span>
+      <span class="hud-val" id="hud-lat">—</span>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="hud-row">
+      <span class="hud-label">ZOOM</span>
+      <span class="hud-val" id="hud-zoom">—</span>
+    </div>
+  </div>
+
+  <!-- Attribution -->
+  <div id="attr">
+    Basemap: USGS National Map (public domain) &nbsp;·&nbsp;
+    Soil data: SoilGrids 2.0 / ISRIC &nbsp;·&nbsp;
+    Boundary: US Census TIGER 2023
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

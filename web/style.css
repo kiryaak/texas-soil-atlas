@@ -1,0 +1,213 @@
+/* ─── Design System ─────────────────────────────────────────── */
+:root {
+  /* Core palette */
+  --bg:              #0A0C0E;
+  --bg-deep:         #070909;
+  --bg-panel:        rgba(8, 11, 15, 0.90);
+  --bg-panel-hover:  rgba(12, 16, 22, 0.95);
+
+  /* Accent — single signal green */
+  --accent:          #22FF7F;
+  --accent-dim:      rgba(34, 255, 127, 0.12);
+  --accent-glow:     rgba(34, 255, 127, 0.25);
+
+  /* Borders */
+  --border:          rgba(255, 255, 255, 0.06);
+  --border-strong:   rgba(255, 255, 255, 0.11);
+  --border-accent:   rgba(34, 255, 127, 0.30);
+
+  /* Text */
+  --text-primary:    #DCE6F0;
+  --text-secondary:  #5A6880;
+  --text-dim:        #2C3545;
+  --text-mono:       #94A8BF;
+
+  /* Typography */
+  --font-ui:   'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+
+  /* Layout */
+  --panel-width:  300px;
+  --panel-blur:   14px;
+  --hud-height:   28px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-mid:  220ms;
+  --dur-slow: 400ms;
+}
+
+/* ─── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* ─── Map container ─────────────────────────────────────────── */
+#map {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-deep);
+}
+
+/* Hide MapLibre default attribution (replaced by custom) */
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-logo { display: none !important; }
+
+/* ─── Wordmark ───────────────────────────────────────────────── */
+#wordmark {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  z-index: 10;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wm-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.wm-sub {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  line-height: 1;
+}
+
+/* ─── Coordinate HUD ────────────────────────────────────────── */
+#hud {
+  position: absolute;
+  bottom: 32px;
+  right: 24px;
+  z-index: 10;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 10px 14px;
+  backdrop-filter: blur(var(--panel-blur));
+  -webkit-backdrop-filter: blur(var(--panel-blur));
+  pointer-events: none;
+  user-select: none;
+  min-width: 160px;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  line-height: 1.7;
+}
+
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.hud-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-primary);
+  text-align: right;
+  min-width: 80px;
+  transition: color var(--dur-fast) ease;
+}
+
+.hud-val.active { color: var(--accent); }
+
+.hud-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 5px 0;
+}
+
+/* ─── Attribution ───────────────────────────────────────────── */
+#attr {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* ─── Loading veil ──────────────────────────────────────────── */
+#loading-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+#loading-veil.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.loading-bar {
+  width: 120px;
+  height: 2px;
+  background: var(--border-strong);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.loading-bar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -60%;
+  width: 60%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  animation: scan 1.4s var(--ease-out) infinite;
+}
+
+@keyframes scan {
+  0%   { left: -60%; }
+  100% { left: 100%; }
+}
